@@ -57,7 +57,8 @@ Use `unit`, `integration`, and `e2e` pytest markers. Run `.venv/bin/python check
 ### Work record
 
 - Issue: https://github.com/joycerhee/my-rps/issues/1
-- Pull request / CI: add actual URLs when they exist.
+- Pull request: https://github.com/joycerhee/my-rps/pull/2
+- CI run (Python checks, passed on commit 398f6ce): https://github.com/joycerhee/my-rps/actions/runs/49663663559
 - Implementation: [game.py](game.py) — `determine_winner(player, computer)` returns `tie` for matching moves, `win` when the player's move beats the computer's (rock beats scissors, paper beats rock, scissors beats paper), otherwise `lose`. The supplied page and server ([app.py](app.py)) are unchanged.
 - Tests:
   - [tests/test_game.py](tests/test_game.py) — nine literal `unit` tests, one per row of the expected results table; an `integration` test posting Rock with only the computer's choice fixed to Paper, using the real rules (both choices shown, `lose`, "Computer wins"); an `integration` test that the starter notice is gone; and an `integration` test that `pencil` returns HTTP 400 with "Choose Rock, Paper, or Scissors to play." without calling the rules. The supplied missing/`lizard` checks in [tests/test_shell.py](tests/test_shell.py) are reused unchanged.

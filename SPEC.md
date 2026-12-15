@@ -27,7 +27,19 @@ Results are from the **player’s perspective**. `determine_winner(player, compu
 
 ### Agreed plan
 
-Before implementation, predict one matchup and explain it with your local coding agent. Discuss a short plan and checks. Once it makes sense, ask the agent to replace this paragraph with the agreed plan, preserving the expected results above. Continue in the same chat.
+**Prediction:** I choose Rock and the computer chooses Paper. I predicted **lose**, because the game's rules say paper beats rock (rock beats scissors, scissors beats paper), and the code has to follow those rules. This matches the expected results table above.
+
+**Scope:** Implement `determine_winner(player, computer)` in `game.py` so it returns `win`, `lose`, or `tie` from the player's perspective for all nine matchups above. Keep the supplied page and server. One independent round only: no scoring, storage, accounts, new framework, or AI API.
+
+**Positive case (valid losing round):** Rock vs Paper returns `lose`, and the page shows both choices and "Computer wins". A valid loss is correct behavior, so it is a positive case.
+
+**Negative case (input the server should reject):** An unsupported move such as `pencil` (also the supplied `lizard` checks) or a missing move returns HTTP 400 with "Choose Rock, Paper, or Scissors to play." and never calls the rule function.
+
+**Test plan:**
+- Unit (`tests/test_game.py`): nine literal tests, one per row of the expected results table.
+- Integration (`tests/test_game.py`): a real POST of Rock with only the computer's choice fixed to Paper shows both choices, `lose`, and "Computer wins"; a `pencil` POST returns HTTP 400. Reuse the supplied missing/unsupported-move tests in `tests/test_shell.py`.
+- E2E (`tests/e2e/test_round.py`): real Chromium using the supplied `live_server`/`page` fixtures plays Rock vs Scissors (You win!), then plays again with Paper vs Scissors (Computer wins) to show replay starts a new round. Only the computer's choice is fixed; the real rules run.
+- Run the full `.venv/bin/python check.py` (Black, Pylint, non-browser pytest, Chromium E2E) before review.
 
 ### Checks
 
@@ -44,7 +56,13 @@ Use `unit`, `integration`, and `e2e` pytest markers. Run `.venv/bin/python check
 
 ### Work record
 
-- Issue: add your own issue URL.
+- Issue: https://github.com/joycerhee/my-rps/issues/1
 - Pull request / CI: add actual URLs when they exist.
-- Implementation: **Not implemented.** The shell is supplied; `game.py` is unfinished.
-- Checks: **Rules not verified.** Supplied request/browser tests cover the shell only. After implementation, record actual full-check results and your browser observations here; put detailed results in the PR. Passing formatting and analysis alone is not evidence of correct rules.
+- Implementation: [game.py](game.py) — `determine_winner(player, computer)` returns `tie` for matching moves, `win` when the player's move beats the computer's (rock beats scissors, paper beats rock, scissors beats paper), otherwise `lose`. The supplied page and server ([app.py](app.py)) are unchanged.
+- Tests:
+  - [tests/test_game.py](tests/test_game.py) — nine literal `unit` tests, one per row of the expected results table; an `integration` test posting Rock with only the computer's choice fixed to Paper, using the real rules (both choices shown, `lose`, "Computer wins"); an `integration` test that the starter notice is gone; and an `integration` test that `pencil` returns HTTP 400 with "Choose Rock, Paper, or Scissors to play." without calling the rules. The supplied missing/`lizard` checks in [tests/test_shell.py](tests/test_shell.py) are reused unchanged.
+  - [tests/e2e/test_round.py](tests/e2e/test_round.py) — `e2e` real Chromium round using the supplied `live_server`/`page` fixtures: Rock vs Scissors shows both choices and "You win!", then Paper vs Scissors replays as a new round showing "Computer wins". Only the computer's choice is fixed; the real rules run.
+- Full local check (`.venv/bin/python check.py`, Python 3.12.14, macOS): Black PASS; Pylint PASS; non-browser pytest 25 passed; real Chromium pytest 6 passed; "All configured checks passed." The first run failed Black/Pylint only for missing final newlines in the three new/changed files; `.venv/bin/python -m black *.py tests` fixed them, with no tests or settings changed.
+- One test and the mistake it catches: `test_rock_vs_paper_is_lose` asserts `determine_winner("rock", "paper") == "lose"`. If the rules were written wrong (for example backwards), it would return `win` or `tie` and this test would fail.
+- Browser observation: I played several rounds at http://127.0.0.1:5050. One round: I chose Rock, the computer chose Scissors, and the page showed both choices and "You win!" — correct because rock beats scissors, the game rule the code follows. Choosing again started a new round each time. Tab moved between the move buttons and Enter played a round.
+- Help received: Claude (AI coding assistant) helped plan, write the rules and tests, and explain check results; I made the prediction, reviewed the plan and tests, and played the game myself.
